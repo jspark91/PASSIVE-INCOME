@@ -13,7 +13,8 @@ const coverImages: Record<string, string> = {
   sero: "/images/artists/sero/sero-01-plum-brushwork.jpg",
   hada: "/images/artists/hada/hada-01-samurai-backpiece.jpg",
   woora: "/images/artists/woora/woora-02-dragon-sleeve.jpg",
-  ribero: "/images/artists/ribero/ribero-01-leopard-realism.jpg"
+  ribero: "/images/artists/ribero/ribero-01-leopard-realism.jpg",
+  mido: "/images/artists/mido/mido-02-bird-and-rose.webp"
 };
 
 export function ArtistCard({ artist, locale = "en", compact = false }: { artist: Artist; locale?: SiteLocale; compact?: boolean }) {

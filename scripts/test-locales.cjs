@@ -49,4 +49,5 @@ test("new locales have translations for core navigation, gallery and booking cop
   assert.equal(translate("en", "Book by Instagram DM"), "Book by Instagram DM");
   assert.equal(brandName, "Ethnic House Seoul");
   assert.equal(formatArtistName("YOONSEUL"), "Yoonseul");
+  assert.equal(formatArtistName("MIDO"), "MIDO");
 });

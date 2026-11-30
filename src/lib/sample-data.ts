@@ -111,6 +111,19 @@ export const sampleArtists: Artist[] = [
     languages: ["English booking support", "Korean"],
     location: "Sillim, Seoul",
     is_active: true
+  },
+  {
+    id: "artist-mido",
+    name: "MIDO",
+    slug: "mido",
+    instagram: null,
+    bio_en: "Black and grey realism with soft shading, from sculptural figures and botanical motifs to small everyday objects.",
+    bio_ko: "조각상과 꽃, 새, 일상적인 사물을 부드러운 명암으로 표현하는 블랙 앤 그레이 리얼리즘 작업을 합니다.",
+    styles: ["black and grey", "realism", "floral"],
+    starting_price_krw: null,
+    languages: ["English booking support"],
+    location: "Sillim, Seoul",
+    is_active: true
   }
 ];
 
@@ -121,8 +134,56 @@ const seroImageBase = "/images/artists/sero";
 const hadaImageBase = "/images/artists/hada";
 const wooraImageBase = "/images/artists/woora";
 const riberoImageBase = "/images/artists/ribero";
+const midoImageBase = "/images/artists/mido";
 
 export const sampleDesigns: FlashDesign[] = [
+  {
+    id: "design-mido-bird-and-rose",
+    artist_id: "artist-mido",
+    title: "Bird and rose",
+    style: "black and grey realism",
+    price_from_krw: null,
+    image_url: `${midoImageBase}/mido-02-bird-and-rose.webp`,
+    is_available: true
+  },
+  {
+    id: "design-mido-winged-figure",
+    artist_id: "artist-mido",
+    title: "Winged figure",
+    style: "black and grey realism",
+    size_hint: "chest",
+    price_from_krw: null,
+    image_url: `${midoImageBase}/mido-01-winged-figure.webp`,
+    is_available: true
+  },
+  {
+    id: "design-mido-winged-statue",
+    artist_id: "artist-mido",
+    title: "Winged statue",
+    style: "black and grey realism",
+    size_hint: "side torso",
+    price_from_krw: null,
+    image_url: `${midoImageBase}/mido-03-winged-statue.webp`,
+    is_available: true
+  },
+  {
+    id: "design-mido-boxing-glove",
+    artist_id: "artist-mido",
+    title: "Boxing glove",
+    style: "black and grey realism",
+    price_from_krw: null,
+    image_url: `${midoImageBase}/mido-04-boxing-glove.webp`,
+    is_available: true
+  },
+  {
+    id: "design-mido-fragmented-collage",
+    artist_id: "artist-mido",
+    title: "Fragmented collage",
+    style: "black and grey realism",
+    price_from_krw: null,
+    image_url: `${midoImageBase}/mido-05-fragmented-collage.webp`,
+    is_available: true
+  },
   {
     id: "design-yoonseul-moon-whale",
     artist_id: "artist-yoonseul",

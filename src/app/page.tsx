@@ -89,7 +89,7 @@ export default async function HomePage() {
             <h2 id="artists-title" className="editorial-display break-words text-[38px] sm:text-[58px]">{t("The Artists")}</h2>
             <Link href="/artists" className={sectionLink}>{t("All artists")} <ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </div>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-6">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-7">
             {homeArtists.map((artist) => <ArtistCard key={artist.id} artist={artist} locale={locale} compact />)}
           </div>
         </div>

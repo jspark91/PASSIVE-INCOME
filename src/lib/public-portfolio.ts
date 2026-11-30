@@ -20,7 +20,8 @@ export const featuredWork = [
   { src: "/images/artists/hue/hue-blue-butterfly.webp", position: "50% 48%" },
   { src: "/images/artists/ribero/ribero-01-leopard-realism.jpg", position: "50% 42%" },
   { src: "/images/artists/sero/sero-01-plum-brushwork.jpg", position: "50% 50%" },
-  { src: "/images/artists/moss/moss-02-geometric-sleeve.jpg", position: "50% 46%" }
+  { src: "/images/artists/moss/moss-02-geometric-sleeve.jpg", position: "50% 46%" },
+  { src: "/images/artists/mido/mido-02-bird-and-rose.webp", position: "50% 53%" }
 ] as const;
 
 export const fineLinePattern = /fine[\s-]*line|linework/i;

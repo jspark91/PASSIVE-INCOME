@@ -75,6 +75,7 @@ export function resolveLocale(acceptLanguage = "", saved?: string, country?: str
 
 export function formatArtistName(name: string) {
   const trimmed = name.trim();
+  if (trimmed.toUpperCase() === "MIDO") return "MIDO";
   const normalized = /^[A-Z0-9 .'’-]+$/.test(trimmed) ? trimmed.toLowerCase() : trimmed;
   return normalized.replace(/(^|[\s.'’-])[a-z]/g, (part) => part.toUpperCase());
 }
