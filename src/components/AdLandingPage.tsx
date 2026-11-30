@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays, Instagram, MapPin, ShieldCheck } from "lucide-react";
 import type { Artist, FlashDesign } from "@/types/domain";
 import { formatUsdStartingPrice } from "@/lib/format";
+import { brandName, formatArtistName } from "@/lib/locale";
 import { instagramDmUrl, instagramProfileUrl } from "@/lib/site";
 
 type AdLandingPageProps = {
@@ -205,7 +206,7 @@ export function AdLandingPage({
                 <p className="text-xs font-semibold uppercase tracking-[0.2em] text-moss-700">
                   {artist.location}
                 </p>
-                <h3 className="mt-3 text-2xl font-semibold text-ink-900">{artist.name}</h3>
+                <h3 translate="no" className="notranslate mt-3 text-2xl font-semibold text-ink-900">{formatArtistName(artist.name)}</h3>
                 <p className="mt-3 text-sm leading-6 text-ink-700">{artist.bio_en}</p>
                 <p className="mt-4 text-sm font-semibold text-ink-900">
                   {formatUsdStartingPrice(artist.starting_price_krw)}
@@ -218,8 +219,8 @@ export function AdLandingPage({
 
       <section className="bg-ink-900 text-white">
         <div className="mx-auto max-w-7xl px-4 py-14 text-center sm:px-6 lg:py-20">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-ink-100">
-            ETHNIC HOUSE SILLIM
+          <p translate="no" className="notranslate text-xs font-semibold text-ink-100">
+            {brandName}
           </p>
           <h2 className="mx-auto mt-4 max-w-3xl text-4xl font-semibold leading-tight sm:text-5xl">
             Ready to check availability?

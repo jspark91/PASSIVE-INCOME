@@ -1,3 +1,4 @@
+import { localeOptions } from "@/lib/locale";
 import { getSiteUrl, instagramProfileUrl, siteAlternateNames, siteDescription, siteName } from "@/lib/site";
 
 export function StructuredData() {
@@ -11,7 +12,7 @@ export function StructuredData() {
       alternateName: siteAlternateNames,
       url: siteUrl,
       description: siteDescription,
-      inLanguage: ["en", "ko"],
+      inLanguage: localeOptions.map(({ value }) => value),
       sameAs: [instagramProfileUrl]
     },
     {

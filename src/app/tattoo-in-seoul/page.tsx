@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { AdLandingPage } from "@/components/AdLandingPage";
+import { TattooLandingPage } from "@/components/TattooLandingPage";
 import { getArtists, getFlashDesigns } from "@/lib/data";
+import { buildPublicPortfolio } from "@/lib/public-portfolio";
+import { getRequestLocale } from "@/lib/request-locale";
 
 export const metadata: Metadata = {
   title: "Tattoo in Seoul for Foreigners",
@@ -12,26 +14,9 @@ export const metadata: Metadata = {
 };
 
 export default async function TattooInSeoulPage() {
-  const [artists, designs] = await Promise.all([getArtists(), getFlashDesigns()]);
+  const [artists, designs, locale] = await Promise.all([getArtists(), getFlashDesigns(), getRequestLocale()]);
 
   return (
-    <AdLandingPage
-      eyebrow="Tattoo in Seoul"
-      title="Book an English-friendly tattoo session in Seoul."
-      description="ETHNIC HOUSE helps foreign visitors request fine-line, blackwork, realism, oriental brushwork, and custom tattoo work with clear booking support before the appointment."
-      campaign="tattoo_in_seoul"
-      primaryCta="Request a Seoul tattoo"
-      secondaryCta="DM now"
-      audienceNote="This page is built for travelers already in Seoul or arriving soon. Send your preferred date, size, placement, and reference image so we can check artist availability quickly."
-      bookingFocus={[
-        "Same-week Seoul requests",
-        "Fine-line and brushwork",
-        "Blackwork and realism",
-        "Oriental color accents",
-        "English booking support"
-      ]}
-      artists={artists}
-      designs={designs}
-    />
+    <TattooLandingPage title="Tattoo in Seoul" items={buildPublicPortfolio(artists, designs)} artists={artists} locale={locale} />
   );
 }

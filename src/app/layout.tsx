@@ -3,13 +3,14 @@ import "./globals.css";
 import { Analytics } from "@/components/Analytics";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { brandName, localeDirection } from "@/lib/locale";
+import { getRequestLocale } from "@/lib/request-locale";
 import { StructuredData } from "@/components/StructuredData";
 import {
   getSiteUrl,
   instagramProfileUrl,
   siteAlternateNames,
-  siteDescription,
-  siteName
+  siteDescription
 } from "@/lib/site";
 
 const siteUrl = getSiteUrl();
@@ -23,11 +24,11 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${siteName} | Seoul Tattoo Booking`,
-    template: `%s | ${siteName}`
+    default: `${brandName} | Seoul Tattoo Booking`,
+    template: `%s | ${brandName}`
   },
   description: siteDescription,
-  applicationName: siteName,
+  applicationName: brandName,
   keywords: [
     "ETHNIC HOUSE",
     "ETHNIC HOUSE SEOUL",
@@ -47,13 +48,13 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     url: siteUrl,
-    title: `${siteName} SEOUL | Seoul Tattoo Booking`,
+    title: `${brandName} | Seoul Tattoo Booking`,
     description: siteDescription,
-    siteName
+    siteName: brandName
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteName} SEOUL | Seoul Tattoo Booking`,
+    title: `${brandName} | Seoul Tattoo Booking`,
     description: siteDescription
   },
   robots: {
@@ -71,19 +72,21 @@ export const metadata: Metadata = {
   }
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const locale = await getRequestLocale();
+
   return (
-    <html lang="en">
+    <html lang={locale} dir={localeDirection(locale)}>
       <body>
         <Analytics />
         <StructuredData />
-        <Header />
+        <Header locale={locale} />
         <main>{children}</main>
-        <Footer />
+        <Footer locale={locale} />
       </body>
     </html>
   );

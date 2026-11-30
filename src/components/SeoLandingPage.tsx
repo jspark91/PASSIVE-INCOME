@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowRight, Images } from "lucide-react";
 import { ArtistCard } from "@/components/ArtistCard";
 import { SeoJsonLd } from "@/components/SeoJsonLd";
+import { brandName, formatArtistName } from "@/lib/locale";
 import type { SeoPage } from "@/lib/seo-pages";
 import type { Artist, FlashDesign } from "@/types/domain";
 
@@ -79,7 +80,8 @@ function selectDesigns(page: SeoPage, artists: Artist[], designs: FlashDesign[])
 }
 
 function getArtistName(artists: Artist[], design: FlashDesign) {
-  return artists.find((artist) => artist.id === design.artist_id)?.name ?? "ETHNIC HOUSE";
+  const artist = artists.find((item) => item.id === design.artist_id);
+  return artist ? formatArtistName(artist.name) : brandName;
 }
 
 export function SeoLandingPage({ page, artists, designs }: SeoLandingPageProps) {
@@ -197,7 +199,7 @@ export function SeoLandingPage({ page, artists, designs }: SeoLandingPageProps) 
                 <div className="p-4">
                   <p className="text-sm font-semibold text-ink-900">{design.title}</p>
                   <p className="mt-1 text-xs text-ink-700">
-                    {getArtistName(artists, design)} / {design.style ?? "custom"}
+                    <span translate="no" className="notranslate">{getArtistName(artists, design)}</span> / {design.style ?? "custom"}
                   </p>
                 </div>
               </Link>
@@ -248,8 +250,8 @@ export function SeoLandingPage({ page, artists, designs }: SeoLandingPageProps) 
       <section className="bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-14 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:py-20">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-moss-700">
-              ETHNIC HOUSE SEOUL
+            <p translate="no" className="notranslate text-xs font-semibold text-moss-700">
+              {brandName}
             </p>
             <h2 className="mt-3 text-3xl font-semibold text-ink-900 sm:text-5xl">
               Ready to check availability?

@@ -69,14 +69,13 @@
     "h1": "Fine-line Tattoo in Seoul",
     "subtitle": "Small, delicate tattoos for travelers in Korea.",
     "styleTags": ["Fine-line", "Minimal", "Small tattoo"],
-    "price": "from $90",
-    "galleryStyles": ["fine-line", "butterfly", "abstract brushwork"],
+    "price": "quote required",
+    "galleryStyles": ["fine-line", "linework"],
     "artistSlugs": ["yoonseul", "moss"],
     "featuredDesignIds": [
       "design-yoonseul-iris-flower",
       "design-yoonseul-moth-flow",
       "design-yoonseul-butterflies",
-      "design-yoonseul-star",
       "design-moss-character-mini"
     ],
     "cta": "Book a Fine-line Tattoo",
@@ -87,7 +86,7 @@
       },
       {
         "q": "How much is a fine-line tattoo?",
-        "a": "Fine-line tattoos start from $90. Final price depends on size, placement, detail, and artist."
+        "a": "Ask for a quote. The price depends on size, placement, detail, and artist."
       }
     ],
     "socialHashtags": ["finelinetattoo", "seoultattoo", "tattooinseoul", "smalltattoo", "koreatravel"],

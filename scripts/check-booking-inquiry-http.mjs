@@ -42,13 +42,13 @@ assert.equal(health.supabaseConfigured, false, "Use a local server without a con
 const page = await (await fetch(new URL("/booking?artist=artist-yoonseul&style=Fine-line&utm_source=qa_source&utm_campaign=qa_prefill", base))).text();
 assert.ok(page.includes("Book by Instagram DM"));
 assert.ok(page.includes('href="https://ig.me/m/ETHNIC_HOUSE_SILLIM"'));
-assert.ok(page.includes("Artist: YOONSEUL"));
-assert.ok(page.includes("Style: Fine-line"));
+assert.match(page, />Artist:<\/dt><dd[^>]*translate="no"[^>]*>Yoonseul<\/dd>/);
+assert.match(page, />Style:<\/dt><dd[^>]*>Fine-line<\/dd>/);
 assert.ok(!page.includes('name="travel_start"'));
 assert.ok(!page.includes('name="privacy_agreement"'));
 const work = await (await fetch(new URL("/booking?design=design-yoonseul-moon-whale", base))).text();
-assert.ok(work.includes("Work: Moon and whale brushwork"));
-assert.ok(work.includes("Artist: YOONSEUL"));
+assert.match(work, />Work:<\/dt><dd[^>]*>Moon and whale brushwork<\/dd>/);
+assert.match(work, />Artist:<\/dt><dd[^>]*>Yoonseul<\/dd>/);
 check("public DM booking shows artist and work context without a submission form");
 const before = await list();
 const consent = await submit(form({ privacy_agreement: undefined }));

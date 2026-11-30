@@ -28,3 +28,9 @@ textarea,
 select {
   font: inherit;
 }
+
+.editorial-display {
+  font-weight: 900;
+  line-height: 1.02;
+  letter-spacing: 0;
+}

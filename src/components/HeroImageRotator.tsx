@@ -2,6 +2,8 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import type { SiteLocale } from "@/lib/locale";
+import { translate } from "@/lib/messages";
 
 export type HeroImageItem = {
   src: string;
@@ -13,7 +15,8 @@ export type HeroImageItem = {
 
 const controlClass = "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[4px] border border-white/60 bg-black/45 text-white hover:bg-black/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
 
-export function HeroImageRotator({ images, children }: { images: HeroImageItem[]; children: ReactNode }) {
+export function HeroImageRotator({ images, children, locale }: { images: HeroImageItem[]; children: ReactNode; locale: SiteLocale }) {
+  const t = (text: string) => translate(locale, text);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const count = images.length;
@@ -41,7 +44,7 @@ export function HeroImageRotator({ images, children }: { images: HeroImageItem[]
   }
 
   return (
-    <section aria-label="Featured tattoos" className="relative isolate overflow-hidden bg-neutral-950 text-white">
+    <section aria-label={t("Featured tattoos")} className="relative isolate overflow-hidden bg-neutral-950 text-white">
       {images.map((image, i) => (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -56,22 +59,22 @@ export function HeroImageRotator({ images, children }: { images: HeroImageItem[]
           className={`absolute inset-0 size-full object-cover motion-safe:transition-opacity motion-safe:duration-700 ${i === index ? "opacity-100" : "opacity-0"}`}
         />
       ))}
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/25 to-black/10 lg:bg-gradient-to-r lg:from-black/80 lg:via-black/25 lg:to-black/20" />
+      <div aria-hidden className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/30 to-transparent lg:from-black/85 lg:via-black/10 lg:to-black/80" />
       {children}
       {active ? (
-        <div className="absolute inset-x-0 bottom-0 z-20 bg-black/65">
+        <div className="absolute inset-x-0 bottom-0 z-20 border-t border-white/20 bg-black/75">
           <div className="mx-auto flex max-w-[1480px] items-center justify-between gap-2 px-4 py-2 sm:px-8 lg:px-12">
             <p className="min-w-0 text-xs sm:text-sm">
-              <span className="font-semibold">{active.artist}</span>
-              <span className="ml-2 text-white/85">{active.title}</span>
+              <bdi translate="no" className="notranslate font-bold">{active.artist}</bdi>
+              <span className="ms-2 text-white/85">{t(active.title)}</span>
             </p>
             {count > 1 ? (
-              <div className="flex shrink-0 items-center gap-1.5">
-                <button type="button" className={controlClass} aria-label="Previous featured work" title="Previous featured work" onClick={() => step(-1)}><ChevronLeft className="h-4 w-4" aria-hidden /></button>
-                <button type="button" className={controlClass} aria-label={playing ? "Pause slideshow" : "Play slideshow"} title={playing ? "Pause slideshow" : "Play slideshow"} onClick={() => setPlaying(!playing)}>
+              <div dir="ltr" className="flex shrink-0 items-center gap-1.5">
+                <button type="button" className={controlClass} aria-label={t("Previous featured work")} title={t("Previous featured work")} onClick={() => step(-1)}><ChevronLeft className="h-4 w-4" aria-hidden /></button>
+                <button type="button" className={controlClass} aria-label={t(playing ? "Pause slideshow" : "Play slideshow")} title={t(playing ? "Pause slideshow" : "Play slideshow")} onClick={() => setPlaying(!playing)}>
                   {playing ? <Pause className="h-4 w-4" aria-hidden /> : <Play className="h-4 w-4" aria-hidden />}
                 </button>
-                <button type="button" className={controlClass} aria-label="Next featured work" title="Next featured work" onClick={() => step(1)}><ChevronRight className="h-4 w-4" aria-hidden /></button>
+                <button type="button" className={controlClass} aria-label={t("Next featured work")} title={t("Next featured work")} onClick={() => step(1)}><ChevronRight className="h-4 w-4" aria-hidden /></button>
               </div>
             ) : null}
           </div>

@@ -1,11 +1,13 @@
 import Script from "next/script";
 import { getAnalyticsIds } from "@/lib/analytics";
+import { InstagramDmTracking } from "./InstagramDmTracking";
 
 export function Analytics() {
   const { gaId, metaPixelId } = getAnalyticsIds();
 
   return (
     <>
+      <InstagramDmTracking />
       {gaId ? (
         <>
           <Script
