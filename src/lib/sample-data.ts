@@ -98,6 +98,19 @@ export const sampleArtists: Artist[] = [
     languages: ["English booking support", "Korean"],
     location: "Sillim, Seoul",
     is_active: true
+  },
+  {
+    id: "artist-hue",
+    name: "HUE",
+    slug: "hue",
+    instagram: "https://www.instagram.com/huetatt/",
+    bio_en: "Black and grey realism, geometric blackwork, traditional patchwork, and color illustration.",
+    bio_ko: null,
+    styles: ["black and grey", "color illustration", "geometric blackwork", "traditional"],
+    starting_price_krw: null,
+    languages: ["English booking support", "Korean"],
+    location: "Sillim, Seoul",
+    is_active: true
   }
 ];
 

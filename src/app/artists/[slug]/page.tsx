@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { DesignCard } from "@/components/DesignCard";
+import { getArtistPortfolio } from "@/lib/artist-portfolio";
 import { getArtistBySlug, getDesignsForArtist } from "@/lib/data";
 import { formatUsdGuideFromKrw } from "@/lib/format";
 
@@ -17,6 +18,7 @@ export default async function ArtistDetailPage({
   }
 
   const designs = await getDesignsForArtist(artist.id);
+  const portfolio = getArtistPortfolio(artist.slug);
 
   return (
     <section className="overflow-hidden">
@@ -62,15 +64,31 @@ export default async function ArtistDetailPage({
         </Link>
       </div>
 
-      <div className="overflow-hidden bg-ink-900">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
-          <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {designs.map((design) => (
-              <DesignCard key={design.id} design={design} />
-            ))}
+      {portfolio.length ? (
+        <section className="bg-ink-900 text-white" aria-labelledby="artist-portfolio">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+            <h2 id="artist-portfolio" className="mb-5 text-2xl font-semibold">Selected Work</h2>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {portfolio.map(({ src, alt }) => (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img key={src} src={src} alt={alt} width={1000} height={1000} loading="lazy" decoding="async" className="aspect-square w-full object-contain" />
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {designs.length ? (
+        <div className="overflow-hidden bg-ink-900">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
+            <div className="grid min-w-0 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              {designs.map((design) => (
+                <DesignCard key={design.id} design={design} />
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      ) : null}
     </section>
   );
 }

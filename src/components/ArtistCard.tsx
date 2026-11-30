@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, CalendarCheck } from "lucide-react";
+import { getArtistPortfolio } from "@/lib/artist-portfolio";
 import { formatUsdStartingPrice } from "@/lib/format";
 import type { Artist } from "@/types/domain";
 
@@ -14,7 +15,8 @@ const coverImages: Record<string, string> = {
 };
 
 export function ArtistCard({ artist }: { artist: Artist }) {
-  const coverImage = coverImages[artist.slug];
+  const portfolioCover = getArtistPortfolio(artist.slug)[0];
+  const coverImage = portfolioCover?.src ?? coverImages[artist.slug];
   const styleLine = artist.styles.slice(0, 3).join(" / ");
 
   return (
@@ -24,7 +26,7 @@ export function ArtistCard({ artist }: { artist: Artist }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={coverImage}
-            alt={`${artist.name} portfolio preview`}
+            alt={portfolioCover?.alt ?? `${artist.name} portfolio preview`}
             className="h-full w-full object-cover transition duration-500 hover:scale-105"
           />
         ) : (
