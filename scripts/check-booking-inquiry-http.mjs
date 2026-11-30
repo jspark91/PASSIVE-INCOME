@@ -40,15 +40,16 @@ const list = async () => {
 const health = await (await fetch(new URL("/api/health", base))).json();
 assert.equal(health.supabaseConfigured, false, "Use a local server without a configured production database.");
 const page = await (await fetch(new URL("/booking?artist=artist-yoonseul&style=Fine-line&utm_source=qa_source&utm_campaign=qa_prefill", base))).text();
-for (const name of ["name", "email", "visitor_status", "travel_start", "travel_end", "placement", "size_width_cm", "size_height_cm", "style", "preferred_date", "description", "age_confirmation", "privacy_agreement"]) {
-  assert.ok(page.includes(`name="${name}"`), `Missing rendered field ${name}`);
-}
-assert.ok(page.includes("Plan your tattoo before your Korea trip."));
-assert.ok(page.includes('name="utm_campaign" value="qa_prefill"'));
-assert.ok(page.includes('name="utm_source" value="qa_source"'));
-assert.ok(page.includes('value="artist-yoonseul" selected=""'));
-assert.ok(page.includes('accept="image/jpeg,image/png,image/webp"'));
-check("rendered inquiry fields, artist choice and campaign prefill");
+assert.ok(page.includes("Book by Instagram DM"));
+assert.ok(page.includes('href="https://ig.me/m/ETHNIC_HOUSE_SILLIM"'));
+assert.ok(page.includes("Artist: YOONSEUL"));
+assert.ok(page.includes("Style: Fine-line"));
+assert.ok(!page.includes('name="travel_start"'));
+assert.ok(!page.includes('name="privacy_agreement"'));
+const work = await (await fetch(new URL("/booking?design=design-yoonseul-moon-whale", base))).text();
+assert.ok(work.includes("Work: Moon and whale brushwork"));
+assert.ok(work.includes("Artist: YOONSEUL"));
+check("public DM booking shows artist and work context without a submission form");
 const before = await list();
 const consent = await submit(form({ privacy_agreement: undefined }));
 assert.equal(consent.status, 400); check("missing consent rejected");

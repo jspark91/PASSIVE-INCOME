@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { instagramDmUrl } from "@/lib/site";
 
 const nav = [
   { href: "/#work", label: "Work" },
@@ -13,6 +14,9 @@ const nav = [
 
 export function Header() {
   const pathname = usePathname();
+  const isHome = pathname === "/";
+  const bookingHref = isHome ? instagramDmUrl : "/booking";
+  const bookingTarget = isHome ? { target: "_blank", rel: "noreferrer" } : {};
   const showMobileBookingCta = !pathname?.startsWith("/booking") && !pathname?.startsWith("/admin");
 
   return (
@@ -22,7 +26,7 @@ export function Header() {
           <Link href="/" className="shrink-0 text-xl font-semibold text-ink-900 sm:text-2xl">
             ETHNIC HOUSE SEOUL
           </Link>
-          <nav className="hidden items-center gap-6 text-sm font-medium text-ink-700 sm:flex">
+          <nav className="hidden items-center gap-6 text-sm font-medium text-ink-700 md:flex">
             {nav.map((item) => (
               <Link key={item.href} href={item.href} className="hover:text-ink-900">
                 {item.label}
@@ -30,19 +34,21 @@ export function Header() {
             ))}
           </nav>
           <Link
-            href="/booking"
-            className="hidden shrink-0 rounded-md border border-ink-900 px-4 py-2 text-sm font-semibold text-ink-900 hover:bg-ink-900 hover:text-white sm:inline-flex"
+            href={bookingHref}
+            {...bookingTarget}
+            className="hidden shrink-0 rounded-md border border-ink-900 px-4 py-2 text-sm font-semibold text-ink-900 hover:bg-ink-900 hover:text-white md:inline-flex"
           >
-            Book
+            {isHome ? "Book by DM" : "Book"}
           </Link>
         </div>
       </header>
       {showMobileBookingCta ? (
         <Link
-          href="/booking"
-          className="fixed bottom-4 left-4 right-4 z-50 inline-flex items-center justify-center rounded-md bg-ink-900 px-5 py-3 text-sm font-semibold text-white shadow-soft sm:hidden"
+          href={bookingHref}
+          {...bookingTarget}
+          className="fixed bottom-4 left-4 right-4 z-50 inline-flex items-center justify-center rounded-md bg-ink-900 px-5 py-3 text-sm font-semibold text-white shadow-soft md:hidden"
         >
-          Book a Tattoo
+          {isHome ? "Book by DM" : "Book a Tattoo"}
         </Link>
       ) : null}
     </>

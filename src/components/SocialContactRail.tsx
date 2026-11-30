@@ -47,7 +47,7 @@ const socialLinks = [
 
 export function SocialContactRail() {
   return (
-    <div className="pointer-events-none fixed bottom-24 right-4 z-50 flex flex-col gap-3 sm:bottom-8 sm:right-6">
+    <div className="absolute right-4 top-4 z-30 flex gap-2 sm:right-8 sm:top-8 sm:flex-col">
       {socialLinks.map(({ label, href, Icon }) => (
         <a
           key={label}
@@ -56,9 +56,9 @@ export function SocialContactRail() {
           rel={href.startsWith("http") ? "noreferrer" : undefined}
           aria-label={label}
           title={label}
-          className="pointer-events-auto inline-flex h-16 w-16 items-center justify-center rounded-full bg-white text-ink-900 shadow-2xl ring-1 ring-ink-900/15 transition hover:-translate-y-0.5 hover:bg-ink-900 hover:text-white"
+          className="inline-flex size-10 items-center justify-center rounded-[4px] border border-white/60 bg-black/45 text-white transition hover:bg-black/75 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:size-12"
         >
-          <Icon className="h-8 w-8" />
+          <Icon className="h-5 w-5 sm:h-6 sm:w-6" />
         </a>
       ))}
     </div>

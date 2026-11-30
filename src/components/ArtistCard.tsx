@@ -14,10 +14,30 @@ const coverImages: Record<string, string> = {
   ribero: "/images/artists/ribero/ribero-01-leopard-realism.jpg"
 };
 
-export function ArtistCard({ artist }: { artist: Artist }) {
+export function ArtistCard({ artist, compact = false }: { artist: Artist; compact?: boolean }) {
   const portfolioCover = getArtistPortfolio(artist.slug)[0];
   const coverImage = portfolioCover?.src ?? coverImages[artist.slug];
   const styleLine = artist.styles.slice(0, 3).join(" / ");
+
+  if (compact) {
+    return (
+      <Link href={`/artists/${artist.slug}`} className="group block min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+        <div className="grid aspect-[4/5] place-items-center overflow-hidden bg-neutral-800 text-4xl font-semibold text-white">
+          {coverImage ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={coverImage} alt={portfolioCover?.alt ?? `Tattoo by ${artist.name}`} loading="lazy" decoding="async" className="size-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105" />
+          ) : artist.name.slice(0, 1)}
+        </div>
+        <div className="mt-2 flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h3 className="break-words text-sm font-semibold sm:text-base">{artist.name}</h3>
+            <p className="mt-0.5 text-xs capitalize text-neutral-300">{artist.styles.slice(0, 2).join(" / ")}</p>
+          </div>
+          <ArrowRight className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+        </div>
+      </Link>
+    );
+  }
 
   return (
     <article className="flex h-full min-w-0 w-full max-w-[calc(100vw-2rem)] flex-col overflow-hidden border border-ink-100 bg-white md:max-w-none">

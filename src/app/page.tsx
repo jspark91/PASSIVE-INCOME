@@ -1,398 +1,203 @@
 import Link from "next/link";
-import {
-  ArrowRight,
-  BadgeCheck,
-  CalendarCheck,
-  HeartPulse,
-  MapPin,
-  MessageCircle,
-  ShieldCheck
-} from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, MapPin } from "lucide-react";
 import { ArtistCard } from "@/components/ArtistCard";
-import { HeroImageRotator } from "@/components/HeroImageRotator";
+import { HeroImageRotator, type HeroImageItem } from "@/components/HeroImageRotator";
 import { SocialContactRail } from "@/components/SocialContactRail";
-import { WorkSlider } from "@/components/WorkSlider";
+import { WorkGallery, type WorkItem } from "@/components/WorkGallery";
+import { getArtistPortfolio } from "@/lib/artist-portfolio";
 import { getArtists, getFlashDesigns } from "@/lib/data";
+import { formatUsdStartingPrice } from "@/lib/format";
 import { isIrezumiArtist, isIrezumiDesign } from "@/lib/irezumi";
+import { instagramDmUrl } from "@/lib/site";
 
-const styleFilters = ["All", "Fine-line", "Blackwork", "Abstract", "Oriental", "Realism"];
-
-const travelerPackages = [
-  {
-    title: "Seoul Memory",
-    description: "Small symbols, dates, travel marks",
-    price: "from $75",
-    image: "/images/artists/sero/sero-02-birds-plum.jpg"
-  },
-  {
-    title: "Small Lettering",
-    description: "Names, dates, short phrases",
-    price: "from $60",
-    image: "/images/artists/moss/moss-05-mickey-mini.jpg"
-  },
-  {
-    title: "Friend / Couple",
-    description: "Matching small designs",
-    price: "from $60 / person",
-    image: "/images/artists/sero/sero-03-blue-plum.jpg"
-  },
-  {
-    title: "Fine-line Custom",
-    description: "Flowers, butterflies, minimal details",
-    price: "from $90",
-    image: "/images/artists/moss/moss-01-compass-whale.jpg"
-  }
+const featuredWork = [
+  { src: "/images/artists/yoonseul/yoonseul-08-iris-flower.jpg", position: "57% 53%" },
+  { src: "/images/artists/hue/hue-blue-butterfly.webp", position: "50% 48%" },
+  { src: "/images/artists/ribero/ribero-01-leopard-realism.jpg", position: "50% 42%" },
+  { src: "/images/artists/sero/sero-01-plum-brushwork.jpg", position: "50% 50%" },
+  { src: "/images/artists/moss/moss-02-geometric-sleeve.jpg", position: "50% 46%" }
 ];
 
-const styleSearchCards = [
-  {
-    href: "/fine-line-tattoo-seoul",
-    label: "Fine-line Tattoo",
-    price: "from $90",
-    image: "/images/artists/sero/sero-02-birds-plum.jpg"
-  },
-  {
-    href: "/blackwork-tattoo-seoul",
-    label: "Blackwork Tattoo",
-    price: "quote required",
-    image: "/images/artists/moss/moss-02-geometric-sleeve.jpg"
-  },
-  {
-    href: "/small-tattoo-seoul",
-    label: "Small Tattoo",
-    price: "from $75",
-    image: "/images/artists/moss/moss-05-mickey-mini.jpg"
-  },
-  {
-    href: "/travel-tattoo-seoul",
-    label: "Travel Tattoo",
-    price: "from $75",
-    image: "/images/artists/sero/sero-01-plum-brushwork.jpg"
-  },
-  {
-    href: "/minimal-tattoo-seoul",
-    label: "Minimal Tattoo",
-    price: "from $75",
-    image: "/images/artists/yoonseul/yoonseul-08-iris-flower.jpg"
-  },
-  {
-    href: "/tattoo-price-seoul",
-    label: "Tattoo Price Seoul",
-    price: "guide",
-    image: "/images/artists/seowoo/seowoo-02-forearm-cards.jpg"
-  },
-  {
-    href: "/english-speaking-tattoo-seoul",
-    label: "English-speaking Booking",
-    price: "quote required",
-    image: "/images/artists/moss/moss-04-compass-forearm.jpg"
-  },
-  {
-    href: "/korean-tattoo-artist-seoul",
-    label: "Korean Tattoo Artist",
-    price: "selected artists",
-    image: "/images/artists/seowoo/seowoo-04-eye-clock-sleeve.jpg"
-  }
+const styles = [
+  { href: "/fine-line-tattoo-seoul", title: "Fine-line", src: featuredWork[0].src },
+  { href: "/blackwork-tattoo-seoul", title: "Blackwork", src: featuredWork[4].src },
+  { href: "/small-tattoo-seoul", title: "Small tattoos", src: "/images/artists/moss/moss-05-mickey-mini.jpg" },
+  { href: "/minimal-tattoo-seoul", title: "Minimal", src: "/images/artists/yoonseul/yoonseul-01-star.jpg" }
 ];
 
-const priceGuides = [
-  { title: "Lettering", price: "from $60" },
-  { title: "Mini tattoo", price: "from $75" },
-  { title: "Fine-line", price: "from $90" },
-  { title: "Custom", price: "quote required" }
+const guides = [
+  { href: "/tattoo-in-seoul", label: "Tattoo in Seoul" },
+  { href: "/travel-tattoo-seoul", label: "Travel tattoos" },
+  { href: "/english-speaking-tattoo-seoul", label: "English-speaking booking" },
+  { href: "/korean-tattoo-artist-seoul", label: "Korean tattoo artists" }
 ];
 
-const trustItems = [
-  { label: "English support", Icon: MessageCircle },
-  { label: "Near Sillim Station", Icon: MapPin },
-  { label: "18+ only", Icon: ShieldCheck },
-  { label: "Clear price", Icon: BadgeCheck },
-  { label: "Aftercare guide", Icon: HeartPulse },
-  { label: "Appointment only", Icon: CalendarCheck }
+const prices = [
+  { title: "Lettering", price: "From $60" },
+  { title: "Mini tattoo", price: "From $75" },
+  { title: "Fine-line", price: "From $90" },
+  { title: "Custom", price: "Quote required" }
 ];
+
+const mapsQuery = "%EC%8B%A0%EB%A6%BC%EC%97%AD%2010-644";
+const frame = "mx-auto max-w-[1480px] px-4 sm:px-8 lg:px-12";
+const bookingButton = "inline-flex min-h-12 w-fit items-center gap-3 rounded-[4px] bg-white px-5 text-sm font-semibold text-neutral-950 transition hover:bg-neutral-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white";
+const sectionLink = "inline-flex w-fit shrink-0 items-center gap-2 text-sm font-semibold underline decoration-neutral-400 underline-offset-4 hover:decoration-current";
 
 export default async function HomePage() {
   const [artists, designs] = await Promise.all([getArtists(), getFlashDesigns()]);
-  const artistById = new Map(artists.map((artist) => [artist.id, artist]));
-  const irezumiArtists = artists.filter(isIrezumiArtist);
-  const irezumiArtistIds = new Set(irezumiArtists.map((artist) => artist.id));
-  const mainDesigns = designs.filter(
-    (design) => !irezumiArtistIds.has(design.artist_id) && !isIrezumiDesign(design)
-  );
-  const heroDesigns = mainDesigns.filter((design) => design.artist_id !== "artist-yoonseul").slice(0, 6);
-  const heroImages = (heroDesigns.length ? heroDesigns : mainDesigns.slice(0, 6)).map((design) => ({
-    src: design.image_url ?? "",
-    alt: design.title
-  }));
-  const recentWork = mainDesigns.slice(0, 12).map((design) => ({
-    ...design,
-    artistName: artistById.get(design.artist_id)?.name ?? "ETHNIC HOUSE"
-  }));
+  const homeArtists = artists.filter((artist) => !isIrezumiArtist(artist));
+  const artistById = new Map(homeArtists.map((artist) => [artist.id, artist]));
+  const work: WorkItem[] = [];
+
+  for (const design of designs) {
+    const artist = artistById.get(design.artist_id);
+    if (!artist || !design.image_url?.trim() || isIrezumiDesign(design)) continue;
+
+    work.push({
+      src: design.image_url,
+      title: design.title,
+      alt: `${design.title} by ${artist.name}`,
+      artist: artist.name,
+      style: design.style ?? "Custom",
+      price: formatUsdStartingPrice(design.price_from_krw),
+      href: `/booking?design=${encodeURIComponent(design.id)}`
+    });
+  }
+
+  for (const artist of homeArtists) {
+    for (const photo of getArtistPortfolio(artist.slug)) {
+      work.push({
+        src: photo.src,
+        title: photo.title,
+        alt: photo.alt,
+        artist: artist.name,
+        style: photo.style,
+        price: formatUsdStartingPrice(artist.starting_price_krw),
+        href: `/booking?artist=${encodeURIComponent(artist.id)}`
+      });
+    }
+  }
+
+  const byPhoto = new Map(work.map((item) => [item.src, item]));
+  const featuredPhotos = new Set(featuredWork.map(({ src }) => src));
+  const highlights = featuredWork.flatMap(({ src }) => {
+    const item = byPhoto.get(src);
+    return item ? [item] : [];
+  });
+  const gallery = [...highlights, ...Array.from(byPhoto.values()).filter(({ src }) => !featuredPhotos.has(src))];
+  const heroImages: HeroImageItem[] = [];
+  const creditedArtists = new Set<string>();
+  for (const { src, alt, title, artist } of gallery) {
+    if (creditedArtists.has(artist)) continue;
+    creditedArtists.add(artist);
+    heroImages.push({ src, alt, title, artist, position: featuredWork.find((item) => item.src === src)?.position });
+    if (heroImages.length === featuredWork.length) break;
+  }
 
   return (
-    <>
-      <section className="relative isolate min-h-[78svh] overflow-hidden bg-ink-900 text-white">
-        <HeroImageRotator images={heroImages} />
-        <div className="absolute inset-0 bg-black/55" />
-        <div className="relative mx-auto flex min-h-[78svh] max-w-7xl items-end px-4 pb-10 pt-24 sm:px-6 lg:pb-14">
-          <div className="max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-ink-100">
-              Seoul tattoo booking
-            </p>
-            <h1 className="mt-4 break-words text-5xl font-semibold leading-none sm:text-7xl lg:text-8xl">
-              ETHNIC HOUSE SEOUL
+    <div className="bg-[#f5f5f1] text-neutral-950">
+      <HeroImageRotator images={heroImages}>
+        <div className={`relative z-10 flex min-h-[min(645px,72svh)] items-end pb-24 pt-20 sm:pb-28 ${frame}`}>
+          <div>
+            <p className="mb-3 text-sm font-medium text-white/90">Tattoo studio in Sillim, Seoul</p>
+            <h1 className="text-[40px] font-semibold leading-[0.96] text-white min-[390px]:text-5xl sm:text-6xl lg:text-8xl">
+              <span className="block">ETHNIC HOUSE</span>
+              <span className="block">SEOUL</span>
             </h1>
-            <p className="mt-5 max-w-md text-lg leading-7 text-ink-50">
-              Tattoo booking for travelers in Seoul.
-            </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/booking"
-                className="inline-flex items-center justify-center gap-2 rounded-md bg-ink-50 px-6 py-3 text-sm font-semibold text-ink-900"
-              >
-                Book Now
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="#work"
-                className="inline-flex items-center justify-center rounded-md border border-white/45 px-6 py-3 text-sm font-semibold text-white"
-              >
-                View Work
+            <div className="mt-6 flex flex-wrap items-center gap-2.5 sm:mt-8">
+              <a href={instagramDmUrl} target="_blank" rel="noreferrer" className={bookingButton}>
+                Book by DM <ArrowUpRight className="h-4 w-4" aria-hidden />
+              </a>
+              <Link href="#work" className="inline-flex min-h-12 items-center gap-2 rounded-[4px] border border-white/75 bg-black/35 px-4 text-sm font-semibold text-white transition hover:bg-black/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">
+                View Work <ArrowDown className="h-4 w-4" aria-hidden />
               </Link>
             </div>
           </div>
         </div>
         <SocialContactRail />
-      </section>
+      </HeroImageRotator>
 
-      <section id="work" className="bg-ink-900 text-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-16">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-ink-100">
-                Recent Work
-              </p>
-              <h2 className="mt-3 text-3xl font-semibold sm:text-5xl">Choose your style</h2>
-            </div>
-            <div className="flex max-w-full gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:justify-end sm:overflow-visible">
-              {styleFilters.map((filter) => (
-                <span
-                  key={filter}
-                  className="shrink-0 rounded-full border border-white/20 px-3 py-1 text-xs font-semibold text-ink-50"
-                >
-                  {filter}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <WorkSlider designs={recentWork} />
+      <section id="work" aria-labelledby="work-title" className={`scroll-mt-20 py-8 sm:py-12 lg:py-16 ${frame}`}>
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-x-5 gap-y-2 sm:mb-6">
+          <h2 id="work-title" className="text-3xl font-semibold sm:text-5xl">Selected Work</h2>
+          <Link href="/irezumi" className={sectionLink}>Irezumi <ArrowUpRight className="h-4 w-4" aria-hidden /></Link>
         </div>
+        <WorkGallery items={gallery} />
       </section>
 
-      <section id="artists" className="bg-ink-50">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-moss-700">
-                Selected Artists
-              </p>
-              <h2 className="mt-3 text-3xl font-semibold text-ink-900 sm:text-5xl">
-                Choose Your Artist
-              </h2>
-            </div>
-            <Link
-              href="/artists"
-              className="hidden items-center gap-2 text-sm font-semibold text-moss-700 sm:inline-flex"
-            >
-              All artists
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+      <section id="artists" aria-labelledby="artists-title" className="scroll-mt-20 bg-[#191b19] text-white">
+        <div className={`py-10 sm:py-14 lg:py-20 ${frame}`}>
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-3 sm:mb-8">
+            <h2 id="artists-title" className="text-3xl font-semibold sm:text-5xl">The Artists</h2>
+            <Link href="/artists" className={sectionLink}>All artists <ArrowRight className="h-4 w-4" aria-hidden /></Link>
           </div>
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-            {artists.map((artist) => (
-              <ArtistCard key={artist.id} artist={artist} />
-            ))}
+          <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-6">
+            {homeArtists.map((artist) => <ArtistCard key={artist.id} artist={artist} compact />)}
           </div>
         </div>
       </section>
 
-      <section className="bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
-          <p className="text-xs font-semibold uppercase tracking-[0.28em] text-moss-700">
-            Popular for Travelers
-          </p>
-          <div className="mt-6 grid gap-4 md:grid-cols-4">
-            {travelerPackages.map((item) => (
-              <Link
-                key={item.title}
-                href="/booking"
-                className="group overflow-hidden border border-ink-100 bg-white"
-              >
-                <div className="aspect-[4/5] overflow-hidden bg-ink-900">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={item.image}
-                    alt={item.title}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
-                </div>
-                <div className="p-4">
-                  <h3 className="text-lg font-semibold text-ink-900">{item.title}</h3>
-                  <p className="mt-1 text-sm text-ink-700">{item.description}</p>
-                  <p className="mt-3 text-sm font-semibold text-moss-700">{item.price}</p>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section id="prices" className="bg-ink-50">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
-          <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr]">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-moss-700">
-                Starting Prices
-              </p>
-              <h2 className="mt-3 text-3xl font-semibold text-ink-900 sm:text-5xl">
-                Clear price before booking.
-              </h2>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-4">
-              {priceGuides.map((item) => (
-                <div key={item.title} className="border border-ink-100 bg-white p-5">
-                  <p className="text-sm font-semibold text-ink-900">{item.title}</p>
-                  <p className="mt-3 text-sm text-moss-700">{item.price}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-          <p className="mt-4 max-w-3xl text-xs leading-5 text-ink-700">
-            Final price depends on size, placement, detail, color, and artist.
-          </p>
-        </div>
-      </section>
-
-      <section className="bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
-            {trustItems.map(({ label, Icon }) => (
-              <div key={label} className="border border-ink-100 p-4">
-                <Icon className="h-5 w-5 text-moss-700" />
-                <p className="mt-4 text-sm font-semibold text-ink-900">{label}</p>
+      <section aria-labelledby="styles-title" className={`py-10 sm:py-14 lg:py-20 ${frame}`}>
+        <h2 id="styles-title" className="mb-6 text-3xl font-semibold sm:mb-8 sm:text-5xl">Explore Styles</h2>
+        <div className="grid grid-cols-2 gap-x-3 gap-y-5 sm:gap-x-5 lg:grid-cols-4">
+          {styles.map(({ href, title, src }) => (
+            <Link key={href} href={href} className="group min-w-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">
+              <div className="aspect-[5/4] overflow-hidden bg-neutral-200">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={src} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105" />
               </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="bg-ink-50">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.28em] text-moss-700">
-                Tattoo Guides
-              </p>
-              <h2 className="mt-3 text-3xl font-semibold text-ink-900 sm:text-5xl">
-                Search by style
-              </h2>
-            </div>
-            <Link
-              href="/tattoo-in-seoul"
-              className="inline-flex items-center gap-2 text-sm font-semibold text-moss-700"
-            >
-              Tattoo in Seoul
-              <ArrowRight className="h-4 w-4" />
+              <div className="mt-2 flex items-start justify-between gap-2 text-sm font-semibold sm:text-base">
+                <span>{title}</span><ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden />
+              </div>
             </Link>
-          </div>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {styleSearchCards.map((page) => (
-              <Link
-                key={page.href}
-                href={page.href}
-                className="group overflow-hidden bg-white transition hover:-translate-y-0.5 hover:shadow-soft"
-              >
-                <div className="aspect-[4/5] overflow-hidden bg-ink-900">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={page.image}
-                    alt={page.label}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                  />
-                </div>
-                <div className="flex items-center justify-between gap-3 p-4">
-                  <span className="text-sm font-semibold text-ink-900">{page.label}</span>
-                  <span className="shrink-0 text-xs font-semibold text-moss-700">{page.price}</span>
-                </div>
-              </Link>
-            ))}
-          </div>
+          ))}
+        </div>
+        <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 border-t border-neutral-300 pt-4 text-sm text-neutral-700">
+          {guides.map(({ href, label }) => <Link key={href} href={href} className="underline decoration-neutral-400 underline-offset-4 hover:decoration-current">{label}</Link>)}
         </div>
       </section>
 
-      <section id="location" className="bg-white">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[0.72fr_1.28fr] lg:items-center lg:py-20">
+      <section id="prices" aria-labelledby="prices-title" className="scroll-mt-20 border-y border-neutral-200 bg-white">
+        <div className={`grid gap-5 py-9 sm:py-12 lg:grid-cols-[1fr_1.5fr] ${frame}`}>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-moss-700">
-              Location
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold text-ink-900 sm:text-5xl">
-              Sillim Station 10-644
-            </h2>
-            <p className="mt-4 max-w-md leading-7 text-ink-700">
-              ETHNIC HOUSE SEOUL near Sillim Station. Book before visiting so we can confirm artist
-              availability.
-            </p>
-            <Link
-              href="https://www.google.com/maps/search/?api=1&query=%EC%8B%A0%EB%A6%BC%EC%97%AD%2010-644"
-              target="_blank"
-              rel="noreferrer"
-              className="mt-7 inline-flex items-center gap-2 rounded-md bg-ink-900 px-6 py-3 text-sm font-semibold text-white"
-            >
-              Open Google Maps
-              <ArrowRight className="h-4 w-4" />
-            </Link>
+            <h2 id="prices-title" className="text-3xl font-semibold sm:text-4xl">Starting Prices</h2>
+            <Link href="/tattoo-price-seoul" className={`mt-3 ${sectionLink}`}>Price guide <ArrowUpRight className="h-4 w-4" aria-hidden /></Link>
           </div>
-          <div className="overflow-hidden bg-ink-100">
-            <iframe
-              title="ETHNIC HOUSE Seoul map"
-              src="https://www.google.com/maps?q=%EC%8B%A0%EB%A6%BC%EC%97%AD%2010-644&output=embed"
-              loading="lazy"
-              referrerPolicy="no-referrer-when-downgrade"
-              className="h-[360px] w-full border-0 sm:h-[440px]"
-            />
+          <div>
+            <dl className="grid grid-cols-2 gap-x-5 gap-y-4 sm:grid-cols-4">
+              {prices.map(({ title, price }) => (
+                <div key={title} className="border-t border-neutral-300 pt-3">
+                  <dt className="text-sm text-neutral-700">{title}</dt>
+                  <dd className="mt-1 text-sm font-semibold">{price}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-4 text-xs leading-5 text-neutral-600">Final quotes depend on the artist, size, placement and detail.</p>
           </div>
         </div>
       </section>
 
-      <section className="bg-ink-900 text-white">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_0.8fr] lg:items-center lg:py-20">
+      <section id="location" aria-labelledby="location-title" className={`grid scroll-mt-20 gap-5 py-9 sm:py-12 lg:grid-cols-[1fr_1.5fr] lg:items-center ${frame}`}>
+        <div>
+          <h2 id="location-title" className="text-3xl font-semibold sm:text-4xl">Visit the Studio</h2>
+          <p className="my-3 flex items-center gap-2 text-sm text-neutral-700"><MapPin className="h-4 w-4 shrink-0" aria-hidden /> Sillim Station 10-644, Seoul</p>
+          <Link href={`https://www.google.com/maps/search/?api=1&query=${mapsQuery}`} target="_blank" rel="noreferrer" className={sectionLink}>
+            Open Google Maps <ArrowUpRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </div>
+        <iframe title="ETHNIC HOUSE Seoul map" src={`https://www.google.com/maps?q=${mapsQuery}&output=embed`} loading="lazy" referrerPolicy="no-referrer-when-downgrade" className="h-52 w-full border-0 bg-neutral-200 sm:h-72" />
+      </section>
+
+      <section className="bg-[#191b19] text-white">
+        <div className={`flex flex-wrap items-center justify-between gap-5 py-10 sm:py-14 ${frame}`}>
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-ink-100">
-              Reviews
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold sm:text-5xl">
-              Client reviews coming soon.
-            </h2>
+            <h2 className="text-3xl font-semibold sm:text-5xl">Book your Seoul tattoo</h2>
+            <p className="mt-2 text-sm text-neutral-300">English booking support. By appointment only.</p>
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
-            <Link
-              href="/booking"
-              className="inline-flex items-center justify-center gap-2 rounded-md bg-ink-50 px-6 py-3 text-sm font-semibold text-ink-900"
-            >
-              Start Booking
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-            <Link
-              href="/artists"
-              className="inline-flex items-center justify-center rounded-md border border-white/20 px-6 py-3 text-sm font-semibold text-white"
-            >
-              View Artists
-            </Link>
-          </div>
+          <a href={instagramDmUrl} target="_blank" rel="noreferrer" className={bookingButton}>Instagram DM <ArrowUpRight className="h-4 w-4" aria-hidden /></a>
         </div>
       </section>
-    </>
+    </div>
   );
 }
